@@ -1,3 +1,5 @@
-//api url component
-// export const API_URL = "http://localhost:4000";
-export const API_URL="https://hostel-be-0dx6.onrender.com"
+const defaultApiUrl = import.meta.env.DEV
+  ? 'http://localhost:4000'
+  : 'https://cargo-be.onrender.com';
+
+export const API_URL = (import.meta.env.VITE_API_URL || defaultApiUrl).replace(/\/$/, '');

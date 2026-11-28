@@ -1,0 +1,11 @@
+import { useParams, Link } from 'react-router-dom';
+import useResource from '../hooks/useResource';
+import { api } from '../services/api';
+import { State } from '../components/UI';
+import { Form } from './shared';
+import { LanguageSelect } from '../context/Language';
+export default function PublicHostel() {
+  const { slug } = useParams(), result = useResource('/public/hostels/' + encodeURIComponent(slug));
+  const hostel = result.data;
+  return <main className="public-page"><header className="public-nav"><Link className="brand" to={'/hostel/' + slug}>hostel.</Link><LanguageSelect /><Link to="/student">Resident sign in</Link></header><State {...result} retry={result.reload}>{hostel && <><section className="public-hero"><span className="eyebrow">FIND YOUR NEXT HOME</span><h1>{hostel.name}</h1><p>{hostel.description || 'A welcoming place to study, work and feel at home.'}</p><a className="button" href="#enquire">Enquire about a room</a><p>{hostel.address} · <a href={'tel:' + hostel.phone}>{hostel.phone}</a></p></section>{hostel.photos.length > 0 && <div className="public-gallery">{hostel.photos.map((url, i) => <img key={url} src={url} alt={`${hostel.name} — photo ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" />)}</div>}<section className="panel form-panel"><h2>Make yourself at home</h2><div className="facilities">{hostel.facilities.map(f => <span key={f}>{f}</span>)}</div><p>Contact the hostel office to confirm prices, availability and admission requirements.</p></section><section id="enquire" className="feature-stack"><h2>Ask about availability</h2><p>Share your contact details and preferred joining date. Please do not submit identity documents here.</p><Form fields={[{ name: 'name', label: 'Name' }, { name: 'phone', label: 'Phone', type: 'tel' }, { name: 'email', label: 'Email', type: 'email', optional: true }, { name: 'joiningDate', label: 'Preferred joining date', type: 'date', optional: true }, { name: 'message', label: 'Message', type: 'textarea', maxLength: 1000 }]} label="Send enquiry" onSubmit={body => api('/public/hostels/' + encodeURIComponent(slug) + '/admissions', { method: 'POST', body })} /></section></>}</State><footer>Hostel Manager · Enquiries are requests, not confirmed reservations.</footer></main>;
+}
